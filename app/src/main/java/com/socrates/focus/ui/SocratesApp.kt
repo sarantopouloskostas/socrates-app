@@ -96,15 +96,16 @@ private fun SocratesContent(state: FocusUiState, model: FocusViewModel) {
         else -> ScreenSlot.TAB
     }
 
-    Scaffold(
-        containerColor = Cream,
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            if (showNav) BottomBar(state.page, model::navigate)
-        }
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            AnimatedContent(
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Cream,
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                if (showNav) BottomBar(state.page, model::navigate)
+            }
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                AnimatedContent(
                 targetState = slot to state.page,
                 transitionSpec = { fadeIn(tween(170)) togetherWith fadeOut(tween(120)) },
                 label = "screenTransition"
@@ -185,16 +186,20 @@ private fun SocratesContent(state: FocusUiState, model: FocusViewModel) {
                     }
                 }
             }
-            if (ready) {
-                val isDark = Palette.isDark
-                LampPullCord(
-                    isDark = isDark,
-                    onToggle = { model.setDarkMode(!isDark) },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(end = 10.dp)
-                )
-            }
+        }
+        }
+        // Anchored flush to y = 0 at the very top edge of the screen (across the status bar)
+        if (ready) {
+            val isDark = Palette.isDark
+            val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            LampPullCord(
+                isDark = isDark,
+                topInset = topInset,
+                onToggle = { model.setDarkMode(!isDark) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 10.dp)
+            )
         }
     }
 }

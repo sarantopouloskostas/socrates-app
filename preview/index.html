@@ -28,16 +28,18 @@ textarea,input{font:inherit;color:var(--ink);background:var(--paper);border:1px 
 textarea{min-height:90px}
 input:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 .shell{position:relative;width:min(100%,460px);min-height:100dvh;margin:auto;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(11,19,32,.14);transition:background-color .32s,color .32s}
-.pull-cord{position:absolute;top:0;right:14px;width:44px;height:104px;z-index:10;border:0;background:transparent;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pull-cord{position:absolute;top:0;right:14px;width:44px;height:132px;z-index:10;border:0;background:transparent;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .pull-cord:active{cursor:grabbing}
-.pull-cord-inner{display:flex;flex-direction:column;align-items:center;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
-.pull-cord-inner.dragging{transition:none}
-.cord-anchor{width:14px;height:2.5px;border-radius:2px;background:var(--navy);opacity:.5;margin-top:0}
-.cord-line{width:2px;height:40px;background:var(--navy);opacity:.5;transition:background-color .25s,height .12s}
-.cord-knob{position:relative;width:14px;height:14px;border-radius:50%;background:var(--navy);display:grid;place-items:center;transition:background-color .25s,box-shadow .3s}
-.cord-knob::after{content:"";width:4.5px;height:4.5px;border-radius:50%;background:var(--amber);transition:background-color .25s}
-html.dark .cord-line{background:var(--hero-muted);opacity:.72}
-html.dark .cord-anchor{background:var(--hero-muted);opacity:.72}
+.pull-cord-inner{display:flex;flex-direction:column;align-items:center;transform-origin:top center;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pull-cord-inner.sway{animation:cord-sway .55s ease-out}
+@keyframes cord-sway{0%{transform:rotate(0deg)}25%{transform:rotate(7deg)}55%{transform:rotate(-5deg)}80%{transform:rotate(2deg)}100%{transform:rotate(0deg)}}
+.cord-line{position:relative;width:2px;height:62px;background:var(--navy);opacity:.55;transition:background-color .25s,height .34s cubic-bezier(.34,1.56,.64,1)}
+.cord-line::before,.cord-line::after{content:"";position:absolute;left:-1.5px;width:5px;height:5px;border-radius:50%;background:inherit}
+.cord-line::before{bottom:6px}.cord-line::after{bottom:15px}
+.cord-line.dragging{transition:none}
+.cord-knob{position:relative;width:12px;height:19px;border-radius:6px;background:var(--navy);transition:background-color .25s,box-shadow .3s}
+.cord-knob::after{content:"";position:absolute;left:4px;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--amber);transition:background-color .25s}
+html.dark .cord-line{background:var(--hero-muted);opacity:.8}
 html.dark .cord-knob{background:var(--amber);box-shadow:0 0 18px 5px rgba(248,198,98,.38)}
 html.dark .cord-knob::after{background:var(--cream)}
 main{padding:24px 22px;display:flex;flex-direction:column;gap:24px;flex:1}
@@ -155,7 +157,7 @@ nav svg{display:block;width:22px;height:22px;margin:0 auto 3px}
 </head>
 <body>
 <div class="shell">
-<button id="pull-cord" class="pull-cord" type="button" aria-label="Τράβηξε το κορδόνι για εναλλαγή βραδινής λειτουργίας" title="Τράβηξε για Dark Mode"><span id="pull-cord-inner" class="pull-cord-inner"><span class="cord-anchor"></span><span id="cord-line" class="cord-line"></span><span class="cord-knob"></span></span></button>
+<button id="pull-cord" class="pull-cord" type="button" aria-label="Τράβηξε το κορδόνι για εναλλαγή βραδινής λειτουργίας" title="Τράβηξε για Dark Mode"><span id="pull-cord-inner" class="pull-cord-inner"><span id="cord-line" class="cord-line"></span><span class="cord-knob"></span></span></button>
 <main id="screen"></main>
 <nav id="nav" style="display:none"></nav>
 </div>
@@ -596,29 +598,31 @@ document.addEventListener('input',e=>{
  const btn=document.querySelector('#pull-cord'),inner=document.querySelector('#pull-cord-inner'),line=document.querySelector('#cord-line');
  if(!btn||!inner||!line)return;
  let startY=0,dragging=false,moved=false,triggered=false;
+ const triggerSway=()=>{inner.classList.remove('sway');void inner.offsetWidth;inner.classList.add('sway')};
  const toggleThemeWithBounce=()=>{
   data.dark=!data.dark;save();render();
-  inner.classList.remove('dragging');
-  line.style.height='60px';
-  setTimeout(()=>{line.style.height='40px'},110);
+  line.classList.remove('dragging');
+  line.style.height='88px';
+  setTimeout(()=>{line.style.height='62px';triggerSway()},110);
  };
  btn.addEventListener('pointerdown',e=>{
   startY=e.clientY;dragging=true;moved=false;triggered=false;
-  inner.classList.add('dragging');
+  line.classList.add('dragging');
   if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);
  });
  btn.addEventListener('pointermove',e=>{
   if(!dragging)return;
-  const dy=Math.max(0,Math.min(44,e.clientY-startY));
+  const dy=Math.max(0,Math.min(50,e.clientY-startY));
   if(dy>5)moved=true;
-  line.style.height=(40+dy)+'px';
-  if(!triggered&&dy>=26){
+  line.style.height=(62+dy)+'px';
+  if(!triggered&&dy>=28){
    triggered=true;data.dark=!data.dark;save();render();
   }
  });
  const finish=()=>{
   if(!dragging)return;
-  dragging=false;inner.classList.remove('dragging');line.style.height='40px';
+  dragging=false;line.classList.remove('dragging');line.style.height='62px';
+  if(moved)triggerSway();
  };
  btn.addEventListener('pointerup',finish);
  btn.addEventListener('pointercancel',finish);
