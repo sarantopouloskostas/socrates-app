@@ -68,7 +68,7 @@ data class SyncMeta(
     val lastSyncedAt: Long? = null
 ) {
     companion object {
-        const val DEFAULT_API_BASE_URL = "http://10.0.2.2:8000"
+        const val DEFAULT_API_BASE_URL = "https://socrates-app-3x65.onrender.com"
     }
 }
 

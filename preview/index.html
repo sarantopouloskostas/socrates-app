@@ -172,7 +172,7 @@ const panel=t=>'<section class="panel">'+t+'</section>';
 const group=t=>'<section class="group">'+t+'</section>';
 let data={
  onboarded:false,goal:'study',length:'medium',daily:60,premium:false,dark:false,blockingPerm:true,
- apiUrl:'http://localhost:8000',deviceId:'web-'+Math.random().toString(36).slice(2,10),token:'',lastSync:null,
+ apiUrl:'https://socrates-app-3x65.onrender.com',deviceId:'web-'+Math.random().toString(36).slice(2,10),token:'',lastSync:null,
  sessions:[],distractions:[],
  circle:{
   name:'Εξεταστική Squad',code:'SOC-4829',goalMins:360,
@@ -568,7 +568,7 @@ document.addEventListener('click',async e=>{
   }finally{b.disabled=false;b.removeAttribute('aria-busy')}
   return
  }
- else if(a==='reset'){if(!confirm('Να διαγραφούν τα δεδομένα του preview;'))return;data={onboarded:false,goal:'study',length:'medium',daily:60,premium:false,dark:false,blockingPerm:true,apiUrl:'http://localhost:8000',deviceId:'web-'+Math.random().toString(36).slice(2,10),token:'',lastSync:null,sessions:[],distractions:[]};technique='basic';page='welcome'}
+ else if(a==='reset'){if(!confirm('Να διαγραφούν τα δεδομένα του preview;'))return;data={onboarded:false,goal:'study',length:'medium',daily:60,premium:false,dark:false,blockingPerm:true,apiUrl:'https://socrates-app-3x65.onrender.com',deviceId:'web-'+Math.random().toString(36).slice(2,10),token:'',lastSync:null,sessions:[],distractions:[]};technique='basic';page='welcome'}
  save();render();
  if(restoreFocus){const next=document.querySelector('[data-action="'+b.dataset.action+'"]');if(next)next.focus({preventScroll:true})}
 });
