@@ -133,7 +133,21 @@ val LocalActionBusy = staticCompositionLocalOf { false }
 
 @Composable
 fun SocratesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val palette = if (darkTheme) DarkSocratesColors else LightSocratesColors
+    val target = if (darkTheme) DarkSocratesColors else LightSocratesColors
+    val bg by animateColorAsState(target.bg, tween(320), label = "themeBg")
+    val surface by animateColorAsState(target.surface, tween(320), label = "themeSurface")
+    val ink by animateColorAsState(target.ink, tween(320), label = "themeInk")
+    val muted by animateColorAsState(target.muted, tween(320), label = "themeMuted")
+    val line by animateColorAsState(target.line, tween(320), label = "themeLine")
+    val pale by animateColorAsState(target.pale, tween(320), label = "themePale")
+    val palette = target.copy(
+        bg = bg,
+        surface = surface,
+        ink = ink,
+        muted = muted,
+        line = line,
+        pale = pale
+    )
     val scheme = if (darkTheme) {
         darkColorScheme(
             primary = palette.primary, onPrimary = palette.onPrimary,

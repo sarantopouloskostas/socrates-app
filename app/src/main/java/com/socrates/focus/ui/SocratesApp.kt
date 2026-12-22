@@ -185,6 +185,16 @@ private fun SocratesContent(state: FocusUiState, model: FocusViewModel) {
                     }
                 }
             }
+            if (ready) {
+                val isDark = Palette.isDark
+                LampPullCord(
+                    isDark = isDark,
+                    onToggle = { model.setDarkMode(!isDark) },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 10.dp)
+                )
+            }
         }
     }
 }

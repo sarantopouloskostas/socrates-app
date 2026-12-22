@@ -27,7 +27,19 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 textarea,input{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
 textarea{min-height:90px}
 input:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
-.shell{width:min(100%,460px);min-height:100dvh;margin:auto;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(11,19,32,.14)}
+.shell{position:relative;width:min(100%,460px);min-height:100dvh;margin:auto;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(11,19,32,.14);transition:background-color .32s,color .32s}
+.pull-cord{position:absolute;top:0;right:14px;width:44px;height:104px;z-index:10;border:0;background:transparent;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pull-cord:active{cursor:grabbing}
+.pull-cord-inner{display:flex;flex-direction:column;align-items:center;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.pull-cord-inner.dragging{transition:none}
+.cord-anchor{width:14px;height:2.5px;border-radius:2px;background:var(--navy);opacity:.5;margin-top:0}
+.cord-line{width:2px;height:40px;background:var(--navy);opacity:.5;transition:background-color .25s,height .12s}
+.cord-knob{position:relative;width:14px;height:14px;border-radius:50%;background:var(--navy);display:grid;place-items:center;transition:background-color .25s,box-shadow .3s}
+.cord-knob::after{content:"";width:4.5px;height:4.5px;border-radius:50%;background:var(--amber);transition:background-color .25s}
+html.dark .cord-line{background:var(--hero-muted);opacity:.72}
+html.dark .cord-anchor{background:var(--hero-muted);opacity:.72}
+html.dark .cord-knob{background:var(--amber);box-shadow:0 0 18px 5px rgba(248,198,98,.38)}
+html.dark .cord-knob::after{background:var(--cream)}
 main{padding:24px 22px;display:flex;flex-direction:column;gap:24px;flex:1}
 .view-enter{animation:view-in .16s ease-out}
 @keyframes view-in{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -143,6 +155,7 @@ nav svg{display:block;width:22px;height:22px;margin:0 auto 3px}
 </head>
 <body>
 <div class="shell">
+<button id="pull-cord" class="pull-cord" type="button" aria-label="Τράβηξε το κορδόνι για εναλλαγή βραδινής λειτουργίας" title="Τράβηξε για Dark Mode"><span id="pull-cord-inner" class="pull-cord-inner"><span class="cord-anchor"></span><span id="cord-line" class="cord-line"></span><span class="cord-knob"></span></span></button>
 <main id="screen"></main>
 <nav id="nav" style="display:none"></nav>
 </div>
@@ -579,6 +592,38 @@ document.addEventListener('input',e=>{
  if(e.target.id==='distraction-name')distractionDraft=e.target.value;
  if(e.target.id==='commitment-input')commitmentDraft=e.target.value;
 });
+(function initPullCord(){
+ const btn=document.querySelector('#pull-cord'),inner=document.querySelector('#pull-cord-inner'),line=document.querySelector('#cord-line');
+ if(!btn||!inner||!line)return;
+ let startY=0,dragging=false,moved=false,triggered=false;
+ const toggleThemeWithBounce=()=>{
+  data.dark=!data.dark;save();render();
+  inner.classList.remove('dragging');
+  line.style.height='60px';
+  setTimeout(()=>{line.style.height='40px'},110);
+ };
+ btn.addEventListener('pointerdown',e=>{
+  startY=e.clientY;dragging=true;moved=false;triggered=false;
+  inner.classList.add('dragging');
+  if(btn.setPointerCapture)btn.setPointerCapture(e.pointerId);
+ });
+ btn.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dy=Math.max(0,Math.min(44,e.clientY-startY));
+  if(dy>5)moved=true;
+  line.style.height=(40+dy)+'px';
+  if(!triggered&&dy>=26){
+   triggered=true;data.dark=!data.dark;save();render();
+  }
+ });
+ const finish=()=>{
+  if(!dragging)return;
+  dragging=false;inner.classList.remove('dragging');line.style.height='40px';
+ };
+ btn.addEventListener('pointerup',finish);
+ btn.addEventListener('pointercancel',finish);
+ btn.addEventListener('click',()=>{if(!moved&&!triggered)toggleThemeWithBounce()});
+})();
 if(active())page='session';
 else if(data.sessions.some(s=>s.status==='reflection'))page='reflection';
 render();
